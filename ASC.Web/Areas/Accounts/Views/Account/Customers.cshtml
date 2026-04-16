@@ -1,0 +1,172 @@
+﻿/*@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+@{
+}*/
+@using Microsoft.AspNetCore.Identity
+@using System.Security.Claims
+@model ASC.Web.Areas.Accounts.Models.CustomerViewModel
+@inject UserManager<IdentityUser> userManager;
+
+@{
+    Layout = "_SecureLayout";
+}
+
+<div>
+    <div class="row"></div>
+
+    <div class="row padding-left-20px padding-right-20px">
+        <div class="row z-depth-3">
+            <div class="section white-text padding-left-10px blue-grey lighten-1">
+                <h5>Users</h5>
+            </div>
+        </div>
+        <div class="divider"></div>
+        <div class="col s12 padding-bottom-15px">
+            @if (Model.Customers != null)
+            {
+                @*Display List of Service Engineers*@
+                <table class="highlight centered" id="tblCustomers">
+                    <thead>
+                        <tr>
+                            <th data-fied="Email">Email</th>
+                            <th data-fied="IsActive">Is Active</th>
+                            <th data-fied="IsActiveImg">Is Active</th>
+                            <th data-fied="Actions">Edit User</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var user in Model.Customers)
+                        {
+                            var identity = await userManager.GetClaimsAsync(user);         
+                            <tr>
+                                <td>@user.Email</td>
+                                <td>           @Boolean.Parse( identity.SingleOrDefault(p => p.Type == "IsActive")?.Value))
+
+                                </td>
+                                <td>
+                                    <img src=" @Boolean.Parse(identity.SingleOrDefault(p => p.Type == "IsActive")?.Value) " /images/green_tick.png" : "/images/red_cross.png" )" />
+                                </td>
+                                <td>
+                                    <i class="small material-icons edit cursor-hand">mode_edit</i>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+            else
+            {
+                @*In case of No records, display no recoreds message*@
+                <div class="card blue-grey lighten-1">
+                    <div class="card-content white-text">
+                        <span class="card-title">No Customers!!!</span>
+                        <p>No Service Enginners found, please add a Service Enginner to system..</p>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <div class="row"></div>
+
+        <!-- Details Section -->
+        <div class="row z-depth-3">
+            <div class=" col s12 padding-0p">
+            <div class="section white-text padding-left-10px blue-grey lighten-1">
+                <h5>Service Engineer Details</h5>
+            </div>
+
+            <div class="divider"></div>
+
+            <form asp-controller="Account" asp-action="Customers" method="post" class="col s12" id="formUser">
+                <input type="hidden" asp-for="Registration.IsEdit" />
+                <input type="hidden" asp-for="Registration.Email" />
+
+                <div class="input-field col s4">
+                    <input asp-for="Registration.Email" id="Input_Registration_Email" />
+                    <label asp-for="Registration.Email"></label>
+                </div>
+
+                <div class="input-field col s4">
+                    <div class="switch">
+                        <label>
+                            Is Active
+                            <input asp-for="Registration.IsActive" class="validate" />
+                            <span class="lever"></span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="input-field col s4 right-align">
+                    <button class="btn waves-effect waves-light btnSubmit" type="submit">
+                        Save <i class="material-icons right">send</i>
+                    </button>
+
+                    <button class="btn waves-effect waves-light reset red lighten-1" type="button" name="action">
+                        Reset
+                    </button>
+                </div>
+
+                <div class="row col s12 right-align" asp-validation-summary="All"></div>
+            </form>
+        </div>
+    </div>
+
+    <div class="row"></div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+
+            var table = $('#tblCustomers').DataTable({
+                pageLength: 3,
+                lengthMenu: [[3, 5, 10, -1], [3, 5, 10, "All"]]
+            });
+
+            $('#tblCustomers').css("width", "100%");
+            $('select').formSelect();
+
+            var isActiveColumn = table.column(1);
+            isActiveColumn.visible(false);
+
+            $('.btnSubmit').attr('disabled', 'disabled');
+
+            // Reset
+            $(document).on("click", ".reset", function () {
+                $('#formUser')[0].reset();
+                $('#Input_Registration_Email').removeAttr('disabled');
+                $('#Registration_IsEdit').val('False');
+                $('.btnSubmit').attr('disabled', 'disabled');
+            });
+
+            // Disable email if edit
+            if ($('#Registration_IsEdit').val() === 'True') {
+                $('#Input_Registration_Email').attr('disabled', 'disabled');
+                $('.btnSubmit').removeAttr('disabled');
+            }
+
+            // Edit click
+            $(document).on('click', '.edit', function () {
+                var user = table.row($(this).parents('tr')).data();
+
+                $('#Registration_IsEdit').val('True');
+                $('#Input_Registration_Email').val(user[0]);
+                $('#Input_Registration_Email').attr('disabled', 'disabled');
+
+                $('#Registration_IsActive').prop('checked', user[1] == 'True' ? true : false);
+
+                $('.btnSubmit').removeAttr('disabled');
+
+                M.updateTextFields();
+            });
+
+            // Submit fix
+            $(document).on('click', '.btnSubmit', function () {
+                $('#Registration_Email').val($('#Input_Registration_Email').val());
+                M.updateTextFields();
+            });
+
+        });
+    </script>
+}

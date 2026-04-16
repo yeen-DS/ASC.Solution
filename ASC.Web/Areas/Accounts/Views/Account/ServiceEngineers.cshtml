@@ -1,0 +1,190 @@
+﻿@model ASC.Web.Areas.Accounts.Models.ServiceEngineerViewModel
+
+@{
+    Layout = "~/Views/Shared/_SecureLayout.cshtml";
+}
+
+<link href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css" rel="stylesheet" />
+
+<div class="row padding-left-20px padding-right-20px">
+
+    <!-- USERS -->
+    <div class="card z-depth-2">
+        <div class="card-content blue-grey lighten-1 white-text">
+            <span class="card-title">Users</span>
+        </div>
+
+        <div class="card-content">
+            @if (Model?.ServiceEngineers != null && Model.ServiceEngineers.Any())
+            {
+                <table id="tblServiceEngineers" class="striped highlight centered">
+                    <thead>
+                        <tr>
+                            <th>Email</th>
+                            <th>Name</th>
+                            <th>Is Active</th>
+                            <th>Edit User</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @foreach (var user in Model.ServiceEngineers)
+                        {
+                            <tr>
+                                <td>@user.Email</td>
+                                <td>@user.UserName</td>
+                                <td>
+                                    <i class="material-icons green-text">check</i>
+                                </td>
+                                <td>
+                                    <a href="javascript:void(0);"
+                                       class="edit-user"
+                                       data-email="@user.Email"
+                                       data-name="@user.UserName">
+                                        <i class="material-icons">edit</i>
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+            else
+            {
+                <div class="card blue-grey lighten-1">
+                    <div class="card-content white-text">
+                        <span class="card-title">No Service Engineers!!!</span>
+                        <p>No Service Engineers found, please add one.</p>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- FORM -->
+    <div class="card z-depth-2">
+        <div class="card-content blue-grey lighten-1 white-text">
+            <span class="card-title">Service Engineer Details</span>
+        </div>
+
+        <div class="card-content">
+            <form asp-controller="Account" asp-action="ServiceEngineers" method="post" id="formUser">
+
+                <input type="hidden" asp-for="Registration.IsEdit" id="Registration_IsEdit" />
+                <input type="hidden" asp-for="Registration.Email" id="Registration_Email_Hidden" />
+
+                <div class="row">
+                    <div class="input-field col s4">
+                        <input asp-for="Registration.Email" id="Registration_Email" />
+                        <label asp-for="Registration.Email"></label>
+                    </div>
+
+                    <div class="input-field col s4">
+                        <input asp-for="Registration.UserName" id="Registration_UserName" />
+                        <label asp-for="Registration.UserName"></label>
+                    </div>
+
+                    <div class="input-field col s4">
+                        <input asp-for="Registration.Password" type="password" />
+                        <label asp-for="Registration.Password"></label>
+                    </div>
+
+                    <div class="input-field col s4">
+                        <input asp-for="Registration.ConfirmPassword" type="password" />
+                        <label asp-for="Registration.ConfirmPassword"></label>
+                    </div>
+
+                    <div class="input-field col s4">
+                        <div class="switch">
+                            <label>
+                                Is Active
+                                <input asp-for="Registration.IsActive" id="Registration_IsActive" type="checkbox" />
+                                <span class="lever"></span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="input-field col s4 right-align">
+                        <button class="btn waves-effect waves-light teal" type="submit">
+                            CREATE
+                            <i class="material-icons right">send</i>
+                        </button>
+
+                        <button class="btn red lighten-1" type="button" id="btnReset">
+                            RESET
+                        </button>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col s12 red-text" asp-validation-summary="All"></div>
+                </div>
+
+            </form>
+        </div>
+    </div>
+
+</div>
+
+<script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+
+<script>
+    $(document).ready(function () {
+
+        // DataTable
+        $('#tblServiceEngineers').DataTable({
+            pageLength: 3,
+            lengthMenu: [3, 5, 10],
+            language: {
+                search: "Search:",
+                lengthMenu: "Show _MENU_ entries"
+            }
+        });
+
+        // Click EDIT -> fill form
+        $('.edit-user').click(function () {
+            let email = $(this).data('email');
+            let name = $(this).data('name');
+
+            $('#Registration_Email').val(email);
+            $('#Registration_UserName').val(name);
+
+            $('#Registration_Email_Hidden').val(email);
+            $('#Registration_IsEdit').val(true);
+
+            M.updateTextFields();
+
+            $('.btnSubmit').text('UPDATE');
+        });
+
+        // Reset form
+        $('#btnReset').click(function () {
+            $('#formUser')[0].reset();
+            $('#Registration_IsEdit').val(false);
+            $('.btnSubmit').text('CREATE');
+        });
+
+    });
+</script>
+
+<style>
+    .card-title {
+        font-weight: 500;
+    }
+
+    table.dataTable thead th {
+        text-align: center;
+    }
+
+    .dataTables_wrapper .dataTables_filter {
+        float: right;
+    }
+
+    .dataTables_wrapper .dataTables_length {
+        float: left;
+    }
+
+    .edit-user i {
+        cursor: pointer;
+    }
+</style>

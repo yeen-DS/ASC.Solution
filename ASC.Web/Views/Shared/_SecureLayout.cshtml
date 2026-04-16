@@ -1,0 +1,192 @@
+﻿@using Microsoft.AspNetCore.Http
+@using ASC.Utilities
+@using ASC.Web.Data
+@inject IHttpContextAccessor UserHttpContext
+@inject INavigationCacheOperations navigationCache
+
+@{
+    Layout = "_MasterLayout";
+    var currentUser = UserHttpContext.HttpContext.User.GetCurrentUserDetails();
+}
+
+<!-- HEADER -->
+<header class="secureLayout">
+    <nav class="top-nav blue-grey lighten-1">
+        <div class="nav-wrapper row valign-wrapper">
+            <div class="col s12 valign-wrapper">
+                <a href="#" data-target="nav-mobile" class="sidenav-trigger">
+                    <i class="material-icons">menu</i>
+                </a>
+                <h5><a class="page-title">Automobile Service Center</a></h5>
+            </div>
+        </div>
+    </nav>
+
+    <!-- SIDEBAR -->
+    <ul id="nav-mobile" class="sidenav sidenav-fixed">
+        <li>
+            <div class="user-view">
+                <div class="background blue-grey lighten-1"></div>
+                <a href="#!user"><img class="circle" src="~/images/male.png"></a>
+                <a href="#!name"><span class="white-text name">@currentUser.Name</span></a>
+                <a href="#!email"><span class="white-text email">@currentUser.Email</span></a>
+            </div>
+        </li>
+
+        @await Component.InvokeAsync("ASC.Web.Navigation.LeftNavigation", await navigationCache.GetNavigationCacheAsync())
+    </ul>
+</header>
+
+<!-- MAIN -->
+<main class="secureLayout">
+    <div class="row margin-bottom-0px">
+        <div class="col s12">
+            @RenderBody()
+        </div>
+    </div>
+</main>
+
+<!-- ✅ RIGHT SIDE MENU (GIỐNG HÌNH) -->
+<div class="right-floating-menu">
+
+    <div class="menu-item top" id="btnHome">
+        <i class="material-icons">home</i>
+        <span>Home</span>
+    </div>
+
+    <div class="menu-item">
+        <div class="icon-circle">
+            <i class="material-icons">camera_alt</i>
+        </div>
+    </div>
+
+    <div class="menu-item">
+        <div class="icon-circle">
+            <i class="material-icons">computer</i>
+        </div>
+    </div>
+
+    <div class="menu-item bottom" id="btnManage">
+        <span>Manage</span>
+    </div>
+
+</div>
+
+<!-- FOOTER -->
+<footer class="page-footer blue-grey lighten-1 secureLayout">
+    <div class="row">
+        <div class="col l6 s12">
+            <h5 class="white-text">About Us</h5>
+            <p class="grey-text text-lighten-4">
+                Automobile Service Center is certified Company to perform car services. Our Workshop operations
+                started in the month of October, 2010. We primarily focus on providing better services to our customers, and as a result of the hard work we were awarded as the "Best Service" for the year 2008 and that too within a short period of time.
+            </p>
+        </div>
+
+        <div class="col l3 s12">
+            <h5 class="white-text">Additional Services</h5>
+            <ul>
+                <li><a class="white-text" href="#!">Services</a></li>
+                <li><a class="white-text" href="#!">Finance</a></li>
+                <li><a class="white-text" href="#!">Used Cars</a></li>
+                <li><a class="white-text" href="#!">Insurance</a></li>
+                <li><a class="white-text" href="#!">Driving School</a></li>
+            </ul>
+        </div>
+    </div>
+</footer>
+
+<!-- STYLE -->
+<style>
+    /* MENU CONTAINER */
+    .right-floating-menu {
+        position: fixed;
+        right: 0;
+        top: 150px;
+        width: 85px;
+        background: #2f3e52;
+        border-radius: 10px 0 0 10px;
+        overflow: hidden;
+        z-index: 999;
+    }
+
+    /* ITEM */
+    .menu-item {
+        text-align: center;
+        padding: 12px 5px;
+        color: #cfd8dc;
+        border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+
+        /* ICON */
+        .menu-item i {
+            font-size: 22px;
+        }
+
+    /* ICON CIRCLE (giống hình) */
+    .icon-circle {
+        width: 40px;
+        height: 40px;
+        margin: auto;
+        border-radius: 50%;
+        border: 2px dashed rgba(255,255,255,0.3);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    /* TEXT */
+    .menu-item span {
+        display: block;
+        font-size: 12px;
+        margin-top: 5px;
+    }
+
+    /* TOP & BOTTOM */
+    .menu-item.top {
+        font-weight: 500;
+    }
+
+    .menu-item.bottom {
+        font-weight: 500;
+    }
+
+    /* HOVER */
+    .menu-item:hover {
+        background: #3e4f66;
+        cursor: pointer;
+    }
+</style>
+
+<!-- SCRIPTS -->
+@section Scripts {
+    @RenderSection("Scripts", required: false)
+
+    <script>
+        $(document).ready(function () {
+
+            $('.sidenav').sidenav();
+            $('.collapsible').collapsible();
+
+            // HOME
+            $('#btnHome').click(function () {
+                window.location.href = '/';
+            });
+
+            // MANAGE
+            $('#btnManage').click(function () {
+                window.location.href = '/Admin';
+            });
+
+            // logout
+            $('#ancrLogout').click(function () {
+                $('#logout_form').submit();
+            });
+
+            // reset password
+            $('#ancrResetPassword').click(function () {
+                $('#resetPassword_form').submit();
+            });
+        });
+    </script>
+}

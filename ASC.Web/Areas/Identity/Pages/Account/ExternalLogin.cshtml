@@ -1,0 +1,50 @@
+﻿@page
+@model ExternalLoginModel
+@{
+    ViewData["Title"] = "Register";
+    Layout = "/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container">
+    <div class="row">
+        <div class="col s12 m6 offset-m3">
+
+            <!-- FORM -->
+            <form asp-page-handler="Confirmation"
+                  asp-route-returnUrl="@Model.ReturnUrl"
+                  method="post">
+
+                <div asp-validation-summary="All" class="text-danger"></div>
+
+                <p class="text-info">
+                    You've successfully authenticated with 
+                    <strong>@Model.ProviderDisplayName</strong>.
+                    Please enter an email address for this site below and click 
+                    the Register button to finish logging in.
+                </p>
+
+                <!-- EMAIL -->
+                <div class="row">
+                    <div class="input-field col s12">
+                        <input asp-for="Input.Email" type="email" readonly />
+                        <label asp-for="Input.Email">Email</label>
+                    </div>
+                </div>
+
+                <!-- BUTTON -->
+                <div class="row center">
+                    <button class="btn waves-effect waves-light" type="submit">
+                        Register
+                        <i class="material-icons right">send</i>
+                    </button>
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
